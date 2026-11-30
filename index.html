@@ -835,7 +835,50 @@
 
     </footer>
 
+<script>
 
+// TASTE PICKER - 슬라이더 실시간 반영
+
+const tasteSliders = [
+    {
+        id: "sweet",
+        valueId: "sweet-value"
+    },
+    {
+        id: "salty",
+        valueId: "salty-value"
+    },
+    {
+        id: "spicy",
+        valueId: "spicy-value"
+    },
+    {
+        id: "sour",
+        valueId: "sour-value"
+    },
+    {
+        id: "savory",
+        valueId: "savory-value"
+    }
+];
+
+tasteSliders.forEach(taste => {
+
+    const slider = document.getElementById(taste.id);
+    const value = document.getElementById(taste.valueId);
+
+    if (!slider || !value) return;
+
+    slider.addEventListener("input", function() {
+
+        value.textContent = this.value + "%";
+
+    });
+
+});
+
+</script>
+    
 </body>
 
 </html>
