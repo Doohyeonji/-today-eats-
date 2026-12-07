@@ -468,45 +468,42 @@
     margin-bottom: 25px;
 }
 
-.taste-item {
-    margin-bottom: 23px;
+/* 맛 키워드 입력 영역 */
+
+.taste-keyword-box {
+    margin-bottom: 30px;
 }
 
-.taste-item label {
-    display: flex;
-    justify-content: space-between;
-    color: #574438;
-    font-size: 15px;
-    font-weight: 600;
-    margin-bottom: 10px;
-}
-
-.taste-item label span {
-    color: #d96b45;
-    font-weight: 700;
-}
-
-.taste-item input[type="range"] {
+.taste-keyword-box input {
     width: 100%;
-    accent-color: #d96b45;
-    cursor: pointer;
-}
-
-#taste-keyword {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 16px 18px;
-    border: 1px solid #eee3d7;
-    border-radius: 12px;
+    padding: 17px 20px;
+    border: 1.5px solid #eaded2;
+    border-radius: 14px;
     background: #fffdf9;
+    color: #49352b;
     font-size: 14px;
     outline: none;
-    margin-bottom: 25px;
+    transition: 0.3s;
+    box-sizing: border-box;
 }
 
-#taste-keyword:focus {
+.taste-keyword-box input:focus {
     border-color: #d96b45;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(217, 107, 69, 0.08);
 }
+
+.taste-keyword-box input::placeholder {
+    color: #b9a99c;
+}
+
+.taste-box .taste-hint {
+    margin-top: 10px;
+    margin-bottom: 0;
+    font-size: 12px;
+    color: #b9a99c;
+}
+
 
 #recommend-button {
     width: 100%;
@@ -532,7 +529,67 @@
     margin: 35px auto 0;
     text-align: left;
 }
+/* 추천 음식 카드 */
 
+.recommend-card {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #f0e6dc;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 5px 20px rgba(90, 60, 40, 0.05);
+}
+
+.recommend-card img {
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 13px;
+    flex-shrink: 0;
+}
+
+.recommend-card h4 {
+    color: #49352b;
+    font-size: 17px;
+    margin: 0 0 9px;
+}
+
+.recommend-card p {
+    color: #88776b;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0 0 12px;
+}
+
+.recommend-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.recommend-tags span {
+    background: #fff5e9;
+    color: #c77751;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+@media (max-width: 600px) {
+    .recommend-card {
+        gap: 13px;
+        padding: 13px;
+    }
+
+    .recommend-card img {
+        width: 95px;
+        height: 110px;
+    }
+}
+        
 @media (max-width: 600px) {
     .taste-picker {
         padding: 70px 5%;
@@ -774,46 +831,29 @@
 
     <div class="taste-box">
 
-        <h3>01. CHOOSE YOUR TASTE</h3>
-        <p>오늘 원하는 맛의 비율을 선택해 주세요.</p>
+      <h3>01. FIND YOUR TASTE</h3>
+<p>오늘은 어떤 맛과 식감이 끌리나요?</p>
 
-        <div class="taste-item">
-            <label for="sweet">🍯 단맛 <span id="sweet-value">20%</span></label>
-            <input type="range" id="sweet" min="0" max="100" value="20">
-        </div>
+<div class="taste-keyword-box">
 
-        <div class="taste-item">
-            <label for="salty">🧂 짠맛 <span id="salty-value">20%</span></label>
-            <input type="range" id="salty" min="0" max="100" value="20">
-        </div>
+    <input
+        type="text"
+        id="taste-keyword"
+        placeholder="예: 고소한, 얼큰한, 바삭한, 치즈 맛이 나는..."
+    >
 
-        <div class="taste-item">
-            <label for="spicy">🌶️ 매운맛 <span id="spicy-value">20%</span></label>
-            <input type="range" id="spicy" min="0" max="100" value="20">
-        </div>
+    <p class="taste-hint">
+        여러 가지 맛은 쉼표(,)로 구분해 주세요.
+    </p>
 
-        <div class="taste-item">
-            <label for="sour">🍋 신맛 <span id="sour-value">20%</span></label>
-            <input type="range" id="sour" min="0" max="100" value="20">
-        </div>
+</div>
 
-        <div class="taste-item">
-            <label for="savory">🧀 고소함 <span id="savory-value">20%</span></label>
-            <input type="range" id="savory" min="0" max="100" value="20">
-        </div>
+<h3>02. DESCRIBE YOUR CRAVING</h3>
+<p>어떤 음식이 먹고 싶은지 자유롭게 적어주세요.</p>
 
-        <h3>02. DESCRIBE YOUR TASTE</h3>
-        <p>원하는 맛이나 식감을 자유롭게 적어주세요.</p>
-
-        <input
-            type="text"
-            id="taste-keyword"
-            placeholder="예: 얼큰한, 바삭한, 새콤한..."
-        >
-
-        <button type="button" id="recommend-button">
-            FIND MY FOOD →
-        </button>
+<button type="button" id="recommend-button">
+    FIND MY FOOD →
+</button>
 
     </div>
 
@@ -837,49 +877,113 @@
 
 <script>
 
-// TASTE PICKER - 슬라이더 실시간 반영
+// TASTE PICKER - 음식 데이터
 
-const tasteSliders = [
+const foodDatabase = [
     {
-        id: "sweet",
-        valueId: "sweet-value"
+        name: "Bibimbap",
+        description: "참기름의 고소한 향과 매콤달콤한 고추장이 어우러진 든든한 한 끼.",
+        tags: ["고소한", "매콤달콤한", "든든한", "참기름"],
+        image: "https://images.unsplash.com/photo-1693429308125-3be7b105ad56?w=800&auto=format&fit=crop&q=80"
     },
     {
-        id: "salty",
-        valueId: "salty-value"
+        name: "Rose Tteokbokki",
+        description: "크림의 부드러움과 매콤한 소스가 어우러진 꾸덕하고 진한 맛.",
+        tags: ["꾸덕한", "매콤한", "부드러운", "크리미한"],
+        image: "https://images.unsplash.com/photo-1635363638580-c2809d049eee?w=800&auto=format&fit=crop&q=80"
     },
     {
-        id: "spicy",
-        valueId: "spicy-value"
-    },
-    {
-        id: "sour",
-        valueId: "sour-value"
-    },
-    {
-        id: "savory",
-        valueId: "savory-value"
+        name: "Strawberry Cake",
+        description: "상큼한 딸기와 부드럽고 달콤한 생크림이 어우러진 디저트.",
+        tags: ["달콤한", "상큼한", "부드러운", "새콤한"],
+        image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&auto=format&fit=crop&q=80"
     }
 ];
 
-tasteSliders.forEach(taste => {
 
-    const slider = document.getElementById(taste.id);
-    const value = document.getElementById(taste.valueId);
+// 입력한 키워드와 관련된 표현 찾기
 
-    if (!slider || !value) return;
+const tasteSynonyms = {
+    "고소한": ["참기름", "치즈", "버터", "견과류", "마요네즈"],
+    "매콤한": ["매운", "얼큰한", "칼칼한", "매콤달콤한"],
+    "달콤한": ["단맛", "달달한", "설탕"],
+    "상큼한": ["새콤한", "과일", "딸기"],
+    "부드러운": ["크리미한", "촉촉한", "생크림"],
+    "꾸덕한": ["진한", "크림", "치즈"],
+    "바삭한": ["바삭", "튀긴", "크런치"]
+};
 
-    slider.addEventListener("input", function() {
 
-        value.textContent = this.value + "%";
+// 검색 버튼 클릭 이벤트
+
+document.getElementById("recommend-button").addEventListener("click", function() {
+
+    const input = document.getElementById("taste-keyword").value.trim();
+    const result = document.getElementById("recommend-result");
+
+    if (!input) {
+        result.innerHTML = "<p>원하는 맛이나 식감을 먼저 입력해 주세요!</p>";
+        return;
+    }
+
+    const keywords = input
+        .split(/[,，\n]+/)
+        .map(word => word.trim().toLowerCase())
+        .filter(word => word !== "");
+
+    const recommendations = foodDatabase.filter(food => {
+
+        const foodText = (
+            food.name + " " +
+            food.description + " " +
+            food.tags.join(" ")
+        ).toLowerCase();
+
+        return keywords.some(keyword => {
+
+            const relatedWords = tasteSynonyms[keyword] || [];
+
+            return (
+                foodText.includes(keyword) ||
+                relatedWords.some(word => foodText.includes(word))
+            );
+
+        });
 
     });
 
+    if (recommendations.length === 0) {
+        result.innerHTML = "<p>아직 어울리는 음식을 찾지 못했어요. 다른 키워드도 입력해 보세요!</p>";
+        return;
+    }
+
+    result.innerHTML = recommendations.map(food => `
+
+        <div class="recommend-card">
+
+            <img src="${food.image}" alt="${food.name}">
+
+            <div class="recommend-content">
+
+                <h4>${food.name}</h4>
+
+                <p>${food.description}</p>
+
+                <div class="recommend-tags">
+                    ${food.tags.map(tag => `<span>#${tag}</span>`).join("")}
+                </div>
+
+            </div>
+
+        </div>
+
+    `).join("");
+
 });
 
+
 </script>
-    
+
 </body>
 
 </html>
-```
