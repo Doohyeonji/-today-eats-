@@ -1241,6 +1241,64 @@ document.querySelector(".diary-button").addEventListener("click", function() {
 document.getElementById("diary-cancel").addEventListener("click", function() {
     closeDiaryForm();
 });
+
+// FOOD DIARY 저장 기능
+document.getElementById("diary-save").addEventListener("click", async function() {
+
+    // 현재 로그인한 관리자 확인
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        alert("관리자 로그인이 필요합니다.");
+        return;
+    }
+
+    // 작성한 일기 내용 가져오기
+    const foodName = document.getElementById("food-name").value.trim();
+    const title = document.getElementById("diary-title").value.trim();
+    const eatenDate = document.getElementById("eaten-date").value;
+    const diary = document.getElementById("diary-content").value.trim();
+
+    const tags = document.getElementById("diary-tags").value
+        .split(",")
+        .map(tag => tag.trim())
+        .filter(tag => tag !== "");
+
+    // 필수 내용 확인
+    if (!foodName || !title || !diary) {
+        alert("음식 이름, 제목, 일기 내용을 입력해 주세요.");
+        return;
+    }
+
+    // Supabase 데이터베이스에 저장
+    const { data, error } = await supabaseClient
+        .from("food_posts")
+        .insert([{
+            user_id: user.id,
+            food_name: foodName,
+            title: title,
+            eaten_on: eatenDate || null,
+            diary: diary,
+            tags: tags,
+            is_published: true
+        }]);
+
+    if (error) {
+        console.error("저장 오류:", error);
+        alert("일기 저장에 실패했습니다: " + error.message);
+        return;
+    }
+
+    alert("일기가 성공적으로 저장되었습니다!");
+
+    // 입력창 비우기
+    document.getElementById("food-name").value = "";
+    document.getElementById("diary-title").value = "";
+    document.getElementById("eaten-date").value = "";
+    document.getElementById("diary-content").value = "";
+    document.getElementById("diary-tags").value = "";
+
+});
     
 </script>
 
