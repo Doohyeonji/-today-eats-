@@ -1109,9 +1109,11 @@ async function adminLogin() {
     }
 
     alert("관리자 로그인에 성공했습니다!");
-    location.reload();
-}
 
+    document.querySelector(".admin-login-box").style.display = "none";
+
+    document.getElementById("diary-form").style.display = "block";
+}
 // Supabase 연결
 const SUPABASE_URL = "https://khybrijsqfmkjhcnbyly.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qrV5ARgHYdxCIQbDxSUwqg_YzcxMyqZ";
