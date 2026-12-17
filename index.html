@@ -603,6 +603,100 @@
         padding: 25px 20px;
     }
 }
+        /* ==============================
+   FOOD DIARY WRITE FORM
+============================== */
+
+.diary-form-section {
+    display: none;
+    padding: 70px 8%;
+    background: #fffaf0;
+}
+
+.diary-form-box {
+    max-width: 750px;
+    margin: 0 auto;
+    padding: 45px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(90, 60, 40, 0.07);
+}
+
+.diary-form-box h2 {
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.diary-form-description {
+    color: #968B7B;
+    font-size: 13px;
+    margin-bottom: 30px;
+    line-height: 1.8;
+}
+
+.diary-form-group {
+    margin-bottom: 22px;
+}
+
+.diary-form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.diary-form-group input,
+.diary-form-group textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #EAE5D9;
+    border-radius: 10px;
+    background: #FFFDFA;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.diary-form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.diary-form-group input:focus,
+.diary-form-group textarea:focus {
+    border-color: #C58B45;
+}
+
+.diary-form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.diary-form-actions button {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.diary-save-button {
+    background: #30291F;
+    color: white;
+}
+
+.diary-cancel-button {
+    background: #EFE5D3;
+    color: #30291F;
+}
+
+@media (max-width: 600px) {
+    .diary-form-box {
+        padding: 25px 20px;
+    }
+}
         
     </style>
     
@@ -821,8 +915,60 @@
 
     </section>
 
-<section id="taste-picker" class="taste-picker">
+<!-- FOOD DIARY WRITE FORM -->
 
+<section class="diary-form-section" id="diary-form">
+
+    <div class="diary-form-box">
+
+        <h2>Write Your Diary.</h2>
+
+        <p class="diary-form-description">
+            오늘 먹은 음식과 그날의 이야기를 기록해 보세요.
+        </p>
+
+        <div class="diary-form-group">
+            <label for="food-name">FOOD NAME</label>
+            <input type="text" id="food-name" placeholder="예: 로제 떡볶이">
+        </div>
+
+        <div class="diary-form-group">
+            <label for="diary-title">TITLE</label>
+            <input type="text" id="diary-title" placeholder="오늘의 식사는 어땠나요?">
+        </div>
+
+        <div class="diary-form-group">
+            <label for="eaten-date">DATE</label>
+            <input type="date" id="eaten-date">
+        </div>
+
+        <div class="diary-form-group">
+            <label for="diary-content">MY FOOD STORY</label>
+            <textarea id="diary-content" placeholder="음식의 맛, 향, 식감, 그날의 기분을 자유롭게 적어주세요."></textarea>
+        </div>
+
+        <div class="diary-form-group">
+            <label for="diary-tags">TASTE TAGS</label>
+            <input type="text" id="diary-tags" placeholder="예: 매콤한, 고소한, 쫄깃한">
+        </div>
+
+        <div class="diary-form-actions">
+
+            <button type="button" class="diary-cancel-button" id="diary-cancel">
+                CANCEL
+            </button>
+
+            <button type="button" class="diary-save-button" id="diary-save">
+                SAVE DIARY
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section id="taste-picker" class="taste-picker">
     <div class="section-label">FIND YOUR TASTE</div>
 
     <h2>WHAT SHOULD I EAT TODAY?</h2>
