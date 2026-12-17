@@ -697,7 +697,43 @@
         padding: 25px 20px;
     }
 }
-        
+        /* ADMIN LOGIN */
+
+.admin-login-box {
+    padding: 25px;
+    margin-bottom: 35px;
+    background: #FFFAF2;
+    border: 1px solid #EFE5D3;
+    border-radius: 15px;
+}
+
+.admin-login-box h3 {
+    margin-bottom: 18px;
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+.admin-login-box input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid #EAE5D9;
+    border-radius: 8px;
+    font-family: inherit;
+}
+
+.admin-login-box button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 25px;
+    background: #30291F;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
     </style>
     
     <!-- Supabase 연결 라이브러리 -->
@@ -920,7 +956,25 @@
 <section class="diary-form-section" id="diary-form">
 
     <div class="diary-form-box">
+<div class="admin-login-box">
+    <h3>ADMIN LOGIN</h3>
 
+    <input
+        type="email"
+        id="admin-email"
+        placeholder="관리자 이메일"
+    >
+
+    <input
+        type="password"
+        id="admin-password"
+        placeholder="관리자 비밀번호"
+    >
+
+    <button type="button" onclick="adminLogin()">
+        LOGIN
+    </button>
+</div>
         <h2>Write Your Diary.</h2>
 
         <p class="diary-form-description">
@@ -1038,6 +1092,26 @@ function openDiaryForm() {
 function closeDiaryForm() {
     document.getElementById("diary-form").style.display = "none";
 }
+
+// 관리자 로그인
+async function adminLogin() {
+    const email = document.getElementById("admin-email").value.trim();
+    const password = document.getElementById("admin-password").value;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        alert("로그인 실패: " + error.message);
+        return;
+    }
+
+    alert("관리자 로그인에 성공했습니다!");
+    location.reload();
+}
+
 // Supabase 연결
 const SUPABASE_URL = "https://khybrijsqfmkjhcnbyly.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qrV5ARgHYdxCIQbDxSUwqg_YzcxMyqZ";
