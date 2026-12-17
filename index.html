@@ -1025,7 +1025,19 @@
     </footer>
 
 <script>
+// FOOD DIARY 작성창 열기
+function openDiaryForm() {
+    document.getElementById("diary-form").style.display = "block";
 
+    document.getElementById("diary-form").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+// FOOD DIARY 작성창 닫기
+function closeDiaryForm() {
+    document.getElementById("diary-form").style.display = "none";
+}
 // Supabase 연결
 const SUPABASE_URL = "https://khybrijsqfmkjhcnbyly.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qrV5ARgHYdxCIQbDxSUwqg_YzcxMyqZ";
@@ -1139,7 +1151,21 @@ document.getElementById("recommend-button").addEventListener("click", function()
 
 });
 
+// 글쓰기 버튼 연결
+document.querySelector(".write-button").addEventListener("click", function() {
+    openDiaryForm();
+});
 
+// WRITE YOUR DIARY 버튼 연결
+document.querySelector(".diary-button").addEventListener("click", function() {
+    openDiaryForm();
+});
+
+// CANCEL 버튼 연결
+document.getElementById("diary-cancel").addEventListener("click", function() {
+    closeDiaryForm();
+});
+    
 </script>
 
 </body>
