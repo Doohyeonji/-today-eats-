@@ -1022,6 +1022,24 @@
 
 </section>
 
+    <!-- FOOD DIARY LIST -->
+
+<section class="food-diary-list" id="food-diary-list">
+
+    <div class="food-diary-heading">
+        <p>MY FOOD STORIES</p>
+        <h2>Food Diary.</h2>
+        <span>Every meal has a story.</span>
+    </div>
+
+    <div id="diary-posts" class="diary-posts">
+
+        <p class="diary-loading">일기를 불러오는 중입니다...</p>
+
+    </div>
+
+</section>
+
 <section id="taste-picker" class="taste-picker">
     <div class="section-label">FIND YOUR TASTE</div>
 
@@ -1114,6 +1132,19 @@ async function adminLogin() {
 
     document.getElementById("diary-form").style.display = "block";
 }
+// 관리자 로그인 입력창에서 Enter 누르면 로그인
+document.getElementById("admin-email").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        adminLogin();
+    }
+});
+
+document.getElementById("admin-password").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        adminLogin();
+    }
+});
+    
 // Supabase 연결
 const SUPABASE_URL = "https://khybrijsqfmkjhcnbyly.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qrV5ARgHYdxCIQbDxSUwqg_YzcxMyqZ";
