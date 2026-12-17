@@ -734,6 +734,119 @@
     font-weight: bold;
     cursor: pointer;
 }
+   
+    /* ==============================
+   FOOD DIARY POST LIST
+============================== */
+
+.food-diary-list {
+    padding: 80px 8%;
+    background: #F9F7F1;
+}
+
+.food-diary-heading {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.food-diary-heading > p {
+    color: #C58B45;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.food-diary-heading h2 {
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.food-diary-heading span {
+    color: #968B7B;
+    font-size: 13px;
+}
+
+.diary-posts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.diary-post-card {
+    padding: 28px;
+    background: white;
+    border-radius: 15px;
+    border: 1px solid #EEE8DC;
+    transition: 0.25s;
+}
+
+.diary-post-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(90, 60, 40, 0.08);
+}
+
+.diary-post-card .post-date {
+    color: #C58B45;
+    font-size: 11px;
+    margin-bottom: 15px;
+}
+
+.diary-post-card h3 {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.diary-post-card .post-food-name {
+    color: #968B7B;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.diary-post-card .post-content {
+    color: #776F62;
+    font-size: 13px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.diary-post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 20px;
+}
+
+.diary-post-tags span {
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #F8F1E6;
+    color: #A8793D;
+    font-size: 11px;
+}
+
+.diary-loading,
+.diary-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 50px 15px;
+    color: #968B7B;
+    font-size: 14px;
+}
+
+@media (max-width: 900px) {
+    .diary-posts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .diary-posts {
+        grid-template-columns: 1fr;
+    }
+}
+    
     </style>
     
     <!-- Supabase 연결 라이브러리 -->
@@ -1018,6 +1131,22 @@
 
         </div>
 
+    </div>
+
+</section>
+
+    <!-- FOOD DIARY LIST -->
+
+<section class="food-diary-list" id="food-diary-list">
+
+    <div class="food-diary-heading">
+        <p>MY FOOD STORIES</p>
+        <h2>Food Diary.</h2>
+        <span>Every meal has a story.</span>
+    </div>
+
+    <div id="diary-posts" class="diary-posts">
+        <p class="diary-loading">일기를 불러오는 중입니다...</p>
     </div>
 
 </section>
@@ -1330,6 +1459,86 @@ document.getElementById("diary-save").addEventListener("click", async function()
     document.getElementById("diary-tags").value = "";
 
 });
+
+// ==============================
+// FOOD DIARY 게시물 불러오기
+// ==============================
+
+async function loadDiaryPosts() {
+
+    const postsContainer = document.getElementById("diary-posts");
+
+    const { data, error } = await supabaseClient
+        .from("food_posts")
+        .select("id, food_name, title, eaten_on, diary, tags, created_at")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("일기 불러오기 오류:", error);
+        postsContainer.innerHTML =
+            '<p class="diary-empty">일기를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        postsContainer.innerHTML =
+            '<p class="diary-empty">아직 작성된 음식 일기가 없습니다.</p>';
+        return;
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function(char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[char];
+        });
+    }
+
+    postsContainer.innerHTML = data.map(post => {
+
+        const date = post.eaten_on
+            ? new Date(post.eaten_on + "T00:00:00").toLocaleDateString("ko-KR")
+            : new Date(post.created_at).toLocaleDateString("ko-KR");
+
+        const tags = Array.isArray(post.tags)
+            ? post.tags
+            : [];
+
+        return `
+            <article class="diary-post-card">
+
+                <p class="post-date">${escapeHTML(date)}</p>
+
+                <h3>${escapeHTML(post.title)}</h3>
+
+                <p class="post-food-name">
+                    ${escapeHTML(post.food_name)}
+                </p>
+
+                <p class="post-content">
+                    ${escapeHTML(post.diary)}
+                </p>
+
+                <div class="diary-post-tags">
+                    ${tags.map(tag =>
+                        `<span>#${escapeHTML(tag)}</span>`
+                    ).join("")}
+                </div>
+
+            </article>
+        `;
+
+    }).join("");
+}
+
+
+// 홈페이지 접속 시 게시물 불러오기
+loadDiaryPosts();
     
 </script>
 
