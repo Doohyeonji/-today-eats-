@@ -826,6 +826,30 @@
     font-size: 11px;
 }
 
+/* FOOD DIARY EDIT BUTTON */
+
+.diary-post-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
+}
+
+.edit-diary-button {
+    padding: 9px 18px;
+    border: 1px solid #EAE5D9;
+    border-radius: 25px;
+    background: #FFFAF2;
+    color: #A8793D;
+    font-size: 11px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.edit-diary-button:hover {
+    background: #30291F;
+    color: white;
+}
+        
 .diary-loading,
 .diary-empty {
     grid-column: 1 / -1;
@@ -1132,52 +1156,10 @@
         </div>
 
     </div>
-<!-- FOOD CATEGORY -->
-
-<div class="diary-form-group">
-    <label>FOOD CATEGORY</label>
-
-    <p class="category-description">
-        이 음식에 어울리는 카테고리를 모두 선택해 주세요.
-    </p>
-
-    <div class="diary-category-options">
-
-        <label class="category-option">
-            <input type="checkbox" name="diary-category" value="MEAL">
-            <span>MEAL</span>
-        </label>
-
-        <label class="category-option">
-            <input type="checkbox" name="diary-category" value="DESSERT">
-            <span>DESSERT</span>
-        </label>
-
-        <label class="category-option">
-            <input type="checkbox" name="diary-category" value="LATE NIGHT">
-            <span>LATE NIGHT</span>
-        </label>
-
-    </div>
-</div>
     
 </section>
 
-    <!-- FOOD DIARY LIST -->
 
-<section class="food-diary-list" id="food-diary-list">
-
-    <div class="food-diary-heading">
-        <p>MY FOOD STORIES</p>
-        <h2>Food Diary.</h2>
-        <span>Every meal has a story.</span>
-    </div>
-
-    <div id="diary-posts" class="diary-posts">
-        <p class="diary-loading">일기를 불러오는 중입니다...</p>
-    </div>
-
-</section>
 
     <!-- FOOD DIARY LIST -->
 
@@ -1263,11 +1245,35 @@ function openDiaryForm() {
     });
 }
 
-// FOOD DIARY 작성창 닫기
-function closeDiaryForm() {
-    document.getElementById("diary-form").style.display = "none";
+// 작성창 초기화
+function resetDiaryForm() {
+
+    editingPostId = null;
+
+    document.getElementById("food-name").value = "";
+    document.getElementById("diary-title").value = "";
+    document.getElementById("eaten-date").value = "";
+    document.getElementById("diary-content").value = "";
+    document.getElementById("diary-tags").value = "";
+
+    document.querySelectorAll('input[name="diary-category"]').forEach(input => {
+        input.checked = false;
+    });
+
+    document.querySelector("#diary-form .diary-form-box h2").textContent =
+        "Write Your Diary.";
+
+    document.getElementById("diary-save").textContent =
+        "SAVE DIARY";
 }
 
+// 작성창 닫기
+function closeDiaryForm() {
+
+    resetDiaryForm();
+
+    document.getElementById("diary-form").style.display = "none";
+}
 // 관리자 로그인
 async function adminLogin() {
     const email = document.getElementById("admin-email").value.trim();
@@ -1306,6 +1312,11 @@ document.getElementById("admin-password").addEventListener("keydown", function(e
 const SUPABASE_URL = "https://khybrijsqfmkjhcnbyly.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qrV5ARgHYdxCIQbDxSUwqg_YzcxMyqZ";
 
+const ADMIN_USER_ID = "b9872cee-5c17-4159-a1d6-ee7b77106330";
+
+// 현재 수정 중인 게시물 ID
+let editingPostId = null;
+    
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
@@ -1431,7 +1442,7 @@ document.getElementById("diary-cancel").onclick = function() {
 };
 
 // ==============================
-// FOOD DIARY 저장 기능
+// FOOD DIARY 저장 및 수정 기능
 // ==============================
 
 document.getElementById("diary-save").addEventListener("click", async function() {
@@ -1454,7 +1465,6 @@ document.getElementById("diary-save").addEventListener("click", async function()
         .map(tag => tag.trim())
         .filter(tag => tag !== "");
 
-    // 선택한 카테고리 가져오기
     const categories = Array.from(
         document.querySelectorAll('input[name="diary-category"]:checked')
     ).map(input => input.value);
@@ -1471,47 +1481,125 @@ document.getElementById("diary-save").addEventListener("click", async function()
 
     this.disabled = true;
 
-    const { error } = await supabaseClient
-        .from("food_posts")
-        .insert([{
-            user_id: user.id,
-            food_name: foodName,
-            title: title,
-            eaten_on: eatenDate || null,
-            diary: diary,
-            tags: tags,
-            categories: categories,
-            is_published: true
-        }]);
+    const postData = {
+        food_name: foodName,
+        title: title,
+        eaten_on: eatenDate || null,
+        diary: diary,
+        tags: tags,
+        categories: categories
+    };
+
+    let error;
+
+    if (editingPostId) {
+
+        // 기존 게시물 수정
+        const result = await supabaseClient
+            .from("food_posts")
+            .update(postData)
+            .eq("id", editingPostId)
+            .eq("user_id", user.id);
+
+        error = result.error;
+
+    } else {
+
+        // 새로운 게시물 저장
+        const result = await supabaseClient
+            .from("food_posts")
+            .insert([{
+                user_id: user.id,
+                ...postData,
+                is_published: true
+            }]);
+
+        error = result.error;
+    }
 
     this.disabled = false;
 
     if (error) {
-        console.error("저장 오류:", error);
-        alert("일기 저장에 실패했습니다: " + error.message);
+        console.error("저장 및 수정 오류:", error);
+        alert("저장에 실패했습니다: " + error.message);
         return;
     }
 
-    alert("일기가 성공적으로 저장되었습니다!");
-
-    document.getElementById("food-name").value = "";
-    document.getElementById("diary-title").value = "";
-    document.getElementById("eaten-date").value = "";
-    document.getElementById("diary-content").value = "";
-    document.getElementById("diary-tags").value = "";
-
-    document.querySelectorAll('input[name="diary-category"]').forEach(input => {
-        input.checked = false;
-    });
+    alert(editingPostId
+        ? "음식 일기가 수정되었습니다!"
+        : "음식 일기가 저장되었습니다!");
 
     closeDiaryForm();
 
-    // 저장 직후 게시물 목록 갱신
-    if (typeof loadDiaryPosts === "function") {
-        loadDiaryPosts();
-    }
+    // 두 영역 새로고침
+    await loadDiaryPosts();
+    await loadTodayMeals();
 
 });
+
+
+// ==============================
+// FOOD DIARY 게시물 수정
+// ==============================
+
+async function editDiaryPost(postId) {
+
+    const { data: { user } } =
+        await supabaseClient.auth.getUser();
+
+    if (!user || user.id !== ADMIN_USER_ID) {
+        alert("관리자만 게시물을 수정할 수 있습니다.");
+        return;
+    }
+
+    const { data: post, error } = await supabaseClient
+        .from("food_posts")
+        .select("id, food_name, title, eaten_on, diary, tags, categories")
+        .eq("id", postId)
+        .single();
+
+    if (error) {
+        console.error("게시물 불러오기 오류:", error);
+        alert("게시물을 불러오지 못했습니다.");
+        return;
+    }
+
+    editingPostId = post.id;
+
+    document.getElementById("food-name").value =
+        post.food_name || "";
+
+    document.getElementById("diary-title").value =
+        post.title || "";
+
+    document.getElementById("eaten-date").value =
+        post.eaten_on || "";
+
+    document.getElementById("diary-content").value =
+        post.diary || "";
+
+    document.getElementById("diary-tags").value =
+        Array.isArray(post.tags) ? post.tags.join(", ") : "";
+
+    // 기존 카테고리 선택
+    const categories =
+        Array.isArray(post.categories) && post.categories.length > 0
+            ? post.categories
+            : ["MEAL"];
+
+    document.querySelectorAll('input[name="diary-category"]').forEach(input => {
+        input.checked = categories.includes(input.value);
+    });
+
+    document.querySelector("#diary-form .diary-form-box h2").textContent =
+        "Edit Your Diary.";
+
+    document.getElementById("diary-save").textContent =
+        "UPDATE DIARY";
+
+    openDiaryForm();
+}
+
 
 // ==============================
 // FOOD DIARY 게시물 불러오기
@@ -1530,7 +1618,7 @@ async function loadDiaryPosts() {
     if (error) {
         console.error("일기 불러오기 오류:", error);
         postsContainer.innerHTML =
-            '<p class="diary-empty">일기를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+            '<p class="diary-empty">일기를 불러오지 못했습니다.</p>';
         return;
     }
 
@@ -1539,6 +1627,11 @@ async function loadDiaryPosts() {
             '<p class="diary-empty">아직 작성된 음식 일기가 없습니다.</p>';
         return;
     }
+
+    const { data: authData } = await supabaseClient.auth.getUser();
+
+    const isAdmin =
+        authData?.user?.id === ADMIN_USER_ID;
 
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, function(char) {
@@ -1562,12 +1655,21 @@ async function loadDiaryPosts() {
             ? post.tags
             : [];
 
+        const categories =
+            Array.isArray(post.categories) && post.categories.length > 0
+                ? post.categories
+                : ["MEAL"];
+
         return `
             <article class="diary-post-card">
 
-                <p class="post-date">${escapeHTML(date)}</p>
+                <p class="post-date">
+                    ${escapeHTML(date)}
+                </p>
 
-                <h3>${escapeHTML(post.title)}</h3>
+                <h3>
+                    ${escapeHTML(post.title)}
+                </h3>
 
                 <p class="post-food-name">
                     ${escapeHTML(post.food_name)}
@@ -1577,16 +1679,29 @@ async function loadDiaryPosts() {
                     ${escapeHTML(post.diary)}
                 </p>
 
-    <div class="diary-post-categories">
-    ${(post.categories || []).map(category =>
-        `<span>${escapeHTML(category)}</span>`
-    ).join("")}
-</div>
+                <div class="diary-post-categories">
+                    ${categories.map(category =>
+                        `<span>${escapeHTML(category)}</span>`
+                    ).join("")}
+                </div>
+
                 <div class="diary-post-tags">
                     ${tags.map(tag =>
                         `<span>#${escapeHTML(tag)}</span>`
                     ).join("")}
                 </div>
+
+                ${isAdmin ? `
+                    <div class="diary-post-actions">
+                        <button
+                            type="button"
+                            class="edit-diary-button"
+                            onclick="editDiaryPost('${escapeHTML(post.id)}')"
+                        >
+                            EDIT
+                        </button>
+                    </div>
+                ` : ""}
 
             </article>
         `;
@@ -1594,7 +1709,10 @@ async function loadDiaryPosts() {
     }).join("");
 }
 
-// TODAY'S MEAL 카테고리별 음식 불러오기
+
+// ==============================
+// TODAY'S MEAL 불러오기
+// ==============================
 
 async function loadTodayMeals() {
 
@@ -1636,10 +1754,16 @@ async function loadTodayMeals() {
 
     categoryOrder.forEach(category => {
 
-        const categoryPosts = data.filter(post =>
-            Array.isArray(post.categories) &&
-            post.categories.includes(category)
-        );
+        const categoryPosts = data.filter(post => {
+
+            const categories =
+                Array.isArray(post.categories) && post.categories.length > 0
+                    ? post.categories
+                    : ["MEAL"];
+
+            return categories.includes(category);
+
+        });
 
         categoryPosts.forEach(post => {
 
