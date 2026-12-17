@@ -1416,19 +1416,19 @@ document.getElementById("recommend-button").addEventListener("click", function()
 });
 
 // 글쓰기 버튼 연결
-document.querySelector(".write-button").addEventListener("click", function() {
+document.querySelector(".write-button").onclick = function() {
     openDiaryForm();
-});
+};
 
 // WRITE YOUR DIARY 버튼 연결
-document.querySelector(".diary-button").addEventListener("click", function() {
+document.querySelector(".diary-button").onclick = function() {
     openDiaryForm();
-});
+};
 
 // CANCEL 버튼 연결
-document.getElementById("diary-cancel").addEventListener("click", function() {
+document.getElementById("diary-cancel").onclick = function() {
     closeDiaryForm();
-});
+};
 
 // ==============================
 // FOOD DIARY 저장 기능
