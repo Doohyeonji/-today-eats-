@@ -984,12 +984,11 @@
 
 
 
-   <!-- TODAY'S MEAL -->
+ <!-- TODAY'S MEAL -->
 
 <section class="section" id="meals">
 
     <div class="section-header">
-
         <div>
             <div class="section-label">
                 FOOD OF THE DAY
@@ -1003,104 +1002,16 @@
         <a href="#gallery" class="section-more">
             VIEW ALL →
         </a>
-
     </div>
 
+    <div class="meal-grid" id="today-meal-grid">
 
-    <div class="meal-grid">
-
-
-<!-- MEAL -->
-
-<div class="meal-card">
-
-    <img
-        src="https://images.unsplash.com/photo-1693429308125-3be7b105ad56?w=800&auto=format&fit=crop&q=80"
-        alt="따뜻한 한식 비빔밥"
-    >
-
-    <div class="meal-info">
-
-        <div class="meal-category">
-            MEAL
-        </div>
-
-        <div class="meal-name">
-            Korean Rice Bowl
-        </div>
-
-        <p class="meal-description">
-            정성스럽게 차려낸<br>
-            따뜻하고 든든한 한 끼.
-        </p>
-
-    </div>
-
-</div>
-
-
-        <!-- DESSERT -->
-
-        <div class="meal-card">
-
-            <img
-                src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&auto=format&fit=crop&q=80"
-                alt="딸기 케이크"
-            >
-
-            <div class="meal-info">
-
-                <div class="meal-category">
-                    DESSERT
-                </div>
-
-                <div class="meal-name">
-                    Sweet Dessert
-                </div>
-
-                <p class="meal-description">
-                    달콤한 디저트로 채워보는<br>
-                    오늘의 작은 행복.
-                </p>
-
-            </div>
-
-        </div>
-
-
-         <!-- LATE NIGHT -->
-
-         <div class="meal-card">
-
-            <img
-                src="https://images.unsplash.com/photo-1635363638580-c2809d049eee?w=800&auto=format&fit=crop&q=80"
-                alt="매콤한 로제 떡볶이"
-            >
-
-            <div class="meal-info">
-
-                <div class="meal-category">
-                    LATE NIGHT
-                </div>
-
-                <div class="meal-name">
-                    Rose Tteokbokki
-                </div>
-
-                <p class="meal-description">
-                    부드럽고 매콤한 로제 소스에<br>
-                    쫄깃한 떡을 더한 오늘의 야식.
-                </p>
-
-            </div>
-
-        </div>
+        <p>음식 일기를 불러오는 중입니다...</p>
 
     </div>
 
 </section>
-
-
+    
     <!-- DIARY BANNER -->
 
     <section class="diary-banner" id="diary">
@@ -1168,7 +1079,36 @@
             <label for="eaten-date">DATE</label>
             <input type="date" id="eaten-date">
         </div>
+        
+<div class="diary-form-group">
 
+    <label>FOOD CATEGORY</label>
+
+    <p class="category-description">
+        음식에 해당하는 카테고리를 모두 선택해 주세요.
+    </p>
+
+    <div class="diary-category-options">
+
+        <label class="category-option">
+            <input type="checkbox" name="diary-category" value="MEAL">
+            <span>MEAL</span>
+        </label>
+
+        <label class="category-option">
+            <input type="checkbox" name="diary-category" value="DESSERT">
+            <span>DESSERT</span>
+        </label>
+
+        <label class="category-option">
+            <input type="checkbox" name="diary-category" value="LATE NIGHT">
+            <span>LATE NIGHT</span>
+        </label>
+
+    </div>
+
+</div>
+        
         <div class="diary-form-group">
             <label for="diary-content">MY FOOD STORY</label>
             <textarea id="diary-content" placeholder="음식의 맛, 향, 식감, 그날의 기분을 자유롭게 적어주세요."></textarea>
@@ -1654,8 +1594,105 @@ async function loadDiaryPosts() {
     }).join("");
 }
 
+// TODAY'S MEAL 카테고리별 음식 불러오기
 
-// 홈페이지 접속 시 게시물 불러오기
+async function loadTodayMeals() {
+
+    const container = document.getElementById("today-meal-grid");
+
+    const { data, error } = await supabaseClient
+        .from("food_posts")
+        .select("id, food_name, title, diary, categories, representative_image_url, personal_image_url")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Today's Meal 불러오기 오류:", error);
+        container.innerHTML = "<p>음식 정보를 불러오지 못했습니다.</p>";
+        return;
+    }
+
+    const categoryOrder = ["MEAL", "DESSERT", "LATE NIGHT"];
+
+    const defaultImages = {
+        "MEAL": "https://images.unsplash.com/photo-1693429308125-3be7b105ad56?w=800&auto=format&fit=crop&q=80",
+        "DESSERT": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&auto=format&fit=crop&q=80",
+        "LATE NIGHT": "https://images.unsplash.com/photo-1635363638580-c2809d049eee?w=800&auto=format&fit=crop&q=80"
+    };
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function(char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[char];
+        });
+    }
+
+    let html = "";
+
+    categoryOrder.forEach(category => {
+
+        const categoryPosts = data.filter(post =>
+            Array.isArray(post.categories) &&
+            post.categories.includes(category)
+        );
+
+        categoryPosts.forEach(post => {
+
+            const image =
+                post.personal_image_url ||
+                post.representative_image_url ||
+                defaultImages[category];
+
+            html += `
+                <article class="meal-card">
+
+                    <img
+                        src="${escapeHTML(image)}"
+                        alt="${escapeHTML(post.food_name)}"
+                    >
+
+                    <div class="meal-info">
+
+                        <div class="meal-category">
+                            ${category}
+                        </div>
+
+                        <div class="meal-name">
+                            ${escapeHTML(post.food_name)}
+                        </div>
+
+                        <p class="meal-description">
+                            ${escapeHTML(post.title)}
+                        </p>
+
+                    </div>
+
+                </article>
+            `;
+
+        });
+
+    });
+
+    if (!html) {
+        html = `
+            <p class="meal-empty">
+                아직 등록된 음식이 없습니다.
+            </p>
+        `;
+    }
+
+    container.innerHTML = html;
+}
+
+    // 홈페이지 접속 시 게시물 불러오기
+    
+loadTodayMeals();
 loadDiaryPosts();
     
 </script>
