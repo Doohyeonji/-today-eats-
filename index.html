@@ -605,6 +605,9 @@
 }
         
     </style>
+    
+    <!-- Supabase 연결 라이브러리 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 </head>
 
@@ -876,6 +879,15 @@
     </footer>
 
 <script>
+
+// Supabase 연결
+const SUPABASE_URL = "https://khybrijsqfmkjhcnbyly.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qrV5ARgHYdxCIQbDxSUwqg_YzcxMyqZ";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
 
 // TASTE PICKER - 음식 데이터
 
