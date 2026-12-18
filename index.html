@@ -942,6 +942,45 @@
     font-size: 10px;
     letter-spacing: 0.5px;
 }
+
+/* ==============================
+   FOOD DIARY SEARCH
+============================== */
+
+.diary-search {
+    max-width: 650px;
+    margin: 0 auto 35px;
+}
+
+.diary-search input {
+    width: 100%;
+    padding: 17px 22px;
+    border: 1px solid #EAE5D9;
+    border-radius: 30px;
+    background: white;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.diary-search input:focus {
+    border-color: #C58B45;
+    box-shadow: 0 0 0 4px rgba(197, 139, 69, 0.1);
+}
+
+.diary-search p {
+    margin: 12px 5px 0;
+    color: #968B7B;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .diary-search input {
+        padding: 15px;
+        font-size: 13px;
+    }
+}
         
     </style>
     
@@ -1202,6 +1241,15 @@
         <span>Every meal has a story.</span>
     </div>
 
+<div class="diary-search">
+    <input
+        type="search"
+        id="diary-search-input"
+        placeholder="🔍 음식 이름, 맛, 날짜, 일기 내용 검색하기"
+    >
+    <p id="diary-search-count">나의 음식 기록을 검색해 보세요.</p>
+</div>
+    
     <div id="diary-posts" class="diary-posts">
 
         <p class="diary-loading">일기를 불러오는 중입니다...</p>
@@ -1801,6 +1849,42 @@ ${post.personal_image_url ? `
 }
 
 
+// ==============================
+// FOOD DIARY SEARCH
+// ==============================
+
+document.getElementById("diary-search-input")
+    .addEventListener("input", function() {
+
+        const keyword = this.value.trim().toLowerCase();
+
+        const cards = document.querySelectorAll(".diary-post-card");
+        const count = document.getElementById("diary-search-count");
+
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+
+            const content = card.textContent.toLowerCase();
+
+            const matched = content.includes(keyword);
+
+            card.style.display = matched ? "" : "none";
+
+            if (matched) {
+                visibleCount++;
+            }
+
+        });
+
+        if (keyword === "") {
+            count.textContent = "나의 음식 기록을 검색해 보세요.";
+        } else {
+            count.textContent = `검색 결과 ${visibleCount}개`;
+        }
+
+    });
+    
 // ==============================
 // TODAY'S MEAL 불러오기
 // ==============================
