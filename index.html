@@ -1455,9 +1455,11 @@ const tasteSynonyms = {
 };
 
 
-// 검색 버튼 클릭 이벤트
+// ==============================
+// TASTE PICKER - 전체 음식 검색
+// ==============================
 
-document.getElementById("recommend-button").addEventListener("click", function() {
+document.getElementById("recommend-button").addEventListener("click", async function() {
 
     const input = document.getElementById("taste-keyword").value.trim();
     const result = document.getElementById("recommend-result");
@@ -1467,61 +1469,28 @@ document.getElementById("recommend-button").addEventListener("click", function()
         return;
     }
 
-    const keywords = input
-        .split(/[,，\n]+/)
-        .map(word => word.trim().toLowerCase())
-        .filter(word => word !== "");
+    result.innerHTML = "<p>음식을 찾고 있어요...</p>";
 
-    const recommendations = foodDatabase.filter(food => {
+    // 기존에 등록한 음식
+    let allFoods = [...foodDatabase];
 
-        const foodText = (
-            food.name + " " +
-            food.description + " " +
-            food.tags.join(" ")
-        ).toLowerCase();
+    // Supabase에 저장된 음식 일기 불러오기
+    const { data: posts, error } = await supabaseClient
+        .from("food_posts")
+        .select("food_name, title, diary, tags, categories, personal_image_url, representative_image_url")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
 
-        return keywords.some(keyword => {
-
-            const relatedWords = tasteSynonyms[keyword] || [];
-
-            return (
-                foodText.includes(keyword) ||
-                relatedWords.some(word => foodText.includes(word))
-            );
-
-        });
-
-    });
-
-    if (recommendations.length === 0) {
-        result.innerHTML = "<p>아직 어울리는 음식을 찾지 못했어요. 다른 키워드도 입력해 보세요!</p>";
+    if (error) {
+        console.error("음식 검색 오류:", error);
+        result.innerHTML = "<p>음식을 불러오지 못했습니다. 다시 시도해 주세요.</p>";
         return;
     }
 
-    result.innerHTML = recommendations.map(food => `
+    // 저장된 음식 일기를 검색 데이터로 변환
+    const savedFoods = (posts || []).map(post => {
 
-        <div class="recommend-card">
-
-            <img src="${food.image}" alt="${food.name}">
-
-            <div class="recommend-content">
-
-                <h4>${food.name}</h4>
-
-                <p>${food.description}</p>
-
-                <div class="recommend-tags">
-                    ${food.tags.map(tag => `<span>#${tag}</span>`).join("")}
-                </div>
-
-            </div>
-
-        </div>
-
-    `).join("");
-
-});
-
+        const categories = Array.isArray(post.categories)
 // 글쓰기 버튼 연결
 document.querySelector(".write-button").onclick = function() {
     openDiaryForm();
