@@ -1840,70 +1840,66 @@ async function loadTodayMeals() {
             }[char];
         });
     }
+let html = "";
 
-    let html = "";
+data.forEach(post => {
 
-    categoryOrder.forEach(category => {
+    const categories =
+        Array.isArray(post.categories) && post.categories.length > 0
+            ? [...new Set(post.categories)]
+                .filter(category => categoryOrder.includes(category))
+                .sort((a, b) => categoryOrder.indexOf(a) - categoryOrder.indexOf(b))
+            : ["MEAL"];
 
-        const categoryPosts = data.filter(post => {
+    const displayCategories = categories.length > 0
+        ? categories
+        : ["MEAL"];
 
-            const categories =
-                Array.isArray(post.categories) && post.categories.length > 0
-                    ? post.categories
-                    : ["MEAL"];
+    const imageCategory = displayCategories[0];
 
-            return categories.includes(category);
+    const image =
+        post.personal_image_url ||
+        post.representative_image_url ||
+        defaultImages[imageCategory];
 
-        });
+    html += `
+        <article class="meal-card">
 
-        categoryPosts.forEach(post => {
+            <img
+                src="${escapeHTML(image)}"
+                alt="${escapeHTML(post.food_name)}"
+            >
 
-            const image =
-                post.personal_image_url ||
-                post.representative_image_url ||
-                defaultImages[category];
+            <div class="meal-info">
 
-            html += `
-                <article class="meal-card">
+                <div class="meal-category">
+                    ${displayCategories.join(", ")}
+                </div>
 
-                    <img
-                        src="${escapeHTML(image)}"
-                        alt="${escapeHTML(post.food_name)}"
-                    >
+                <div class="meal-name">
+                    ${escapeHTML(post.food_name)}
+                </div>
 
-                    <div class="meal-info">
+                <p class="meal-description">
+                    ${escapeHTML(post.title)}
+                </p>
 
-                        <div class="meal-category">
-                            ${category}
-                        </div>
+            </div>
 
-                        <div class="meal-name">
-                            ${escapeHTML(post.food_name)}
-                        </div>
+        </article>
+    `;
 
-                        <p class="meal-description">
-                            ${escapeHTML(post.title)}
-                        </p>
+});
 
-                    </div>
-
-                </article>
-            `;
-
-        });
-
-    });
-
-    if (!html) {
-        html = `
-            <p class="meal-empty">
-                아직 등록된 음식이 없습니다.
-            </p>
-        `;
-    }
-
-    container.innerHTML = html;
+if (!html) {
+    html = `
+        <p class="meal-empty">
+            아직 등록된 음식이 없습니다.
+        </p>
+    `;
 }
+
+container.innerHTML = html;
 
     // 홈페이지 접속 시 게시물 불러오기
     
