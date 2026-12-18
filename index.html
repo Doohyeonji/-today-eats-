@@ -734,7 +734,19 @@
     font-weight: bold;
     cursor: pointer;
 }
-   
+ 
+        /* FOOD DIARY UPLOADED IMAGE */
+
+.diary-post-image {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin: 15px 0 20px;
+}
+        
     /* ==============================
    FOOD DIARY POST LIST
 ============================== */
@@ -1133,6 +1145,25 @@
 
 </div>
         
+    <div class="diary-form-group">
+    <label for="diary-image">FOOD PHOTO</label>
+   <input
+    type="file"
+    id="diary-image"
+    accept="image/*"
+    onchange="previewDiaryImage(event)"
+>
+
+<img
+    id="diary-image-preview"
+    src=""
+    alt="음식 사진 미리보기"
+    style="display:none; width:100%; max-width:400px; margin-top:15px; border-radius:14px; object-fit:cover;"
+>
+    <p class="category-description">
+        오늘 먹은 음식의 사진을 선택해 주세요.
+    </p>
+</div>
         <div class="diary-form-group">
             <label for="diary-content">MY FOOD STORY</label>
             <textarea id="diary-content" placeholder="음식의 맛, 향, 식감, 그날의 기분을 자유롭게 적어주세요."></textarea>
@@ -1245,6 +1276,20 @@ function openDiaryForm() {
     });
 }
 
+function previewDiaryImage(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById("diary-image-preview");
+
+    if (!file) {
+        preview.src = "";
+        preview.style.display = "none";
+        return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+}
+    
 // 작성창 초기화
 function resetDiaryForm() {
 
@@ -1256,6 +1301,9 @@ function resetDiaryForm() {
     document.getElementById("diary-content").value = "";
     document.getElementById("diary-tags").value = "";
 
+document.getElementById("diary-image").value = "";
+    document.getElementById("diary-image-preview").src = "";
+document.getElementById("diary-image-preview").style.display = "none";
     document.querySelectorAll('input[name="diary-category"]').forEach(input => {
         input.checked = false;
     });
@@ -1479,16 +1527,51 @@ document.getElementById("diary-save").addEventListener("click", async function()
         return;
     }
 
-    this.disabled = true;
+ this.disabled = true;
 
-    const postData = {
-        food_name: foodName,
-        title: title,
-        eaten_on: eatenDate || null,
-        diary: diary,
-        tags: tags,
-        categories: categories
-    };
+// 업로드한 사진 가져오기
+const imageFile = document.getElementById("diary-image").files[0];
+let personalImageUrl = null;
+
+// 사진이 선택되었다면 Supabase Storage에 업로드
+if (imageFile) {
+
+    const safeFileName = imageFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const filePath = `${user.id}/${Date.now()}-${safeFileName}`;
+
+    const { error: uploadError } = await supabaseClient
+        .storage
+        .from("food-images")
+        .upload(filePath, imageFile);
+
+    if (uploadError) {
+        this.disabled = false;
+        alert("사진 업로드에 실패했습니다: " + uploadError.message);
+        return;
+    }
+
+    const { data: publicUrlData } = supabaseClient
+        .storage
+        .from("food-images")
+        .getPublicUrl(filePath);
+
+    personalImageUrl = publicUrlData.publicUrl;
+}
+
+// 게시물 데이터
+const postData = {
+    food_name: foodName,
+    title: title,
+    eaten_on: eatenDate || null,
+    diary: diary,
+    tags: tags,
+    categories: categories
+};
+
+// 새 사진이 있을 때만 사진 주소 추가
+if (personalImageUrl) {
+    postData.personal_image_url = personalImageUrl;
+}
 
     let error;
 
@@ -1554,7 +1637,7 @@ async function editDiaryPost(postId) {
 
     const { data: post, error } = await supabaseClient
         .from("food_posts")
-        .select("id, food_name, title, eaten_on, diary, tags, categories")
+        .select("id, food_name, title, eaten_on, diary, tags, categories, personal_image_url")
         .eq("id", postId)
         .single();
 
@@ -1611,7 +1694,7 @@ async function loadDiaryPosts() {
 
     const { data, error } = await supabaseClient
         .from("food_posts")
-        .select("id, food_name, title, eaten_on, diary, tags, categories, created_at")
+        .select("id, food_name, title, eaten_on, diary, tags, categories, personal_image_url, created_at")
         .eq("is_published", true)
         .order("created_at", { ascending: false });
 
@@ -1671,13 +1754,21 @@ async function loadDiaryPosts() {
                     ${escapeHTML(post.title)}
                 </h3>
 
-                <p class="post-food-name">
-                    ${escapeHTML(post.food_name)}
-                </p>
+             <p class="post-food-name">
+    ${escapeHTML(post.food_name)}
+</p>
 
-                <p class="post-content">
-                    ${escapeHTML(post.diary)}
-                </p>
+${post.personal_image_url ? `
+    <img
+        class="diary-post-image"
+        src="${escapeHTML(post.personal_image_url)}"
+        alt="${escapeHTML(post.food_name)}"
+    >
+` : ""}
+
+<p class="post-content">
+    ${escapeHTML(post.diary)}
+</p>
 
                 <div class="diary-post-categories">
                     ${categories.map(category =>
